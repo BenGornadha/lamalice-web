@@ -10,3 +10,5 @@ __pycache__/
 .DS_Store
 .idea/
 youtube_videos_cache.pkl
+youtube_channel_cache.json
+youtube_channel_cache.json.tmp
