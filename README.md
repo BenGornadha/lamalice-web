@@ -1,90 +1,62 @@
-# LaMaliceCode — Portfolio Clean Code (Vibe Coding Edition)
+# LaMaliceCode — Portfolio Clean Code & Clean Architecture
 
-> On va pas se mentir, t'as jamais vu un portfolio aussi propre. Un véritable banger.
+> Un portfolio minimaliste, accessible et conçu comme une démonstration concrète de Clean Architecture, SOLID et TDD.
 
-## 🚀 C'est quoi ce projet ?
-Un site web ultra-moderne pour LaMaliceCode, le créateur qui t'apprend à coder proprement… sans jamais s'ennuyer.
-Design minimaliste, "Apple-like", épuré et efficace. Ici, on ne fait pas dans le "front-end affreux", on vise l'excellence visuelle et technique.
+## Ce que montre ce projet
 
-## 🧑‍💻 Stack & Architecture (parce qu'on fait pas les choses à moitié)
-- **NiceGUI** (Framework UI Python moderne et réactif)
-- **Clean Architecture** (SRP, SOLID, séparation des responsabilités)
-- **APScheduler** (Tâches de fond pour le cache YouTube)
-- **Composants réutilisables** (Factorisation et modularité)
-- **Config centralisée** (`/config/settings.py`)
-- **Tests unitaires** (pytest, fixtures, TDD)
-- **Cache API YouTube** (Respect des quotas API)
+Le site personnel de **Benjamin Gornadha ([@LaMaliceCode](https://www.youtube.com/@LaMaliceCode))** — centré sur le **Clean Code**, **SOLID**, **SRP**, la **Clean Architecture**, le **TDD** et le code maintenable.
 
-## 🎨 Design & Vibe
-- **Style** : Minimaliste, épuré, inspiré du design Apple.
-- **Palette** : Couleurs neutres, contrastes maîtrisés.
-- **UX** : Navigation fluide, micro-interactions soignées.
+## Architecture (Clean Architecture — Dependency Rule stricte)
 
-## 📦 Structure du projet (Clean, tu connais)
+Les dépendances pointent **exclusivement vers l'intérieur** (`presentation` & `infrastructure` → `application` → `domain`), règle vérifiée automatiquement par un test AST (`tests/test_architecture.py`) :
+
 ```
-├── components/         # Composants UI réutilisables
-├── config/             # Configuration centralisée (couleurs, textes, liens)
-├── pages/              # Pages du site (accueil, etc.)
-├── services/           # Logique métier, accès API (YouTube...)
-├── infrastructure/     # Implémentations techniques (Cache, etc.)
-├── tests/              # Tests unitaires
-├── main.py             # Point d'entrée NiceGUI
-├── requirements.txt    # Dépendances Python
-├── Procfile            # Fichier de démarrage pour Scalingo
-├── .env                # (à créer) Secrets API
+├── domain/                  # Cœur métier pur (Value Objects immuables, invariants, 0 dépendance externe)
+├── application/             # Cas d'usage (GetPortfolioView, RefreshChannelSnapshot) & Ports (Protocol)
+├── infrastructure/
+│   ├── content/             # Contenu statique typé (PortfolioContentPort)
+│   ├── persistence/         # Cache JSON atomique (ChannelCachePort)
+│   ├── system/              # Horloge & scheduler quotidien (ClockPort, APScheduler)
+│   └── youtube/             # Passerelle API YouTube batchée sans N+1 (VideoCatalogPort)
+├── presentation/
+│   ├── theme/               # Palette centralisée, CSS custom properties & garde prefers-reduced-motion
+│   ├── ui/                  # Primitives réutilisables & HTML sémantique accessible
+│   ├── sections/            # Sections stateless pilotées par des modèles typés
+│   └── pages/               # Orchestration de la page d'accueil
+├── tests/                   # Suite TDD par couche + garde AST de la Dependency Rule
+├── bootstrap.py             # Composition Root unique (assemblage & injection de dépendances)
+└── main.py                  # Point d'entrée minimal
 ```
 
-## ⚙️ Installation (on va pas se mentir, c'est simple)
+## Installation & Lancement local
+
 ```bash
-# Clone le repo
-$ git clone <url-du-repo>
-$ cd lamalice-web
-
-# Crée un environnement virtuel
-$ python -m venv .venv
-$ source .venv/bin/activate
-
-# Installe les dépendances
-$ pip install -r requirements.txt
-
-# Crée ton fichier .env à la racine (NE LE COMMITTE JAMAIS !)
-YOUTUBE_API_KEY=ta_clé
-YOUTUBE_CHANNEL_ID=ton_id
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-## ▶️ Lancer le site en local
+Crée un fichier `.env` à la racine (non committé) :
+
+```env
+YOUTUBE_API_KEY=ta_cle_api
+YOUTUBE_CHANNEL_ID=ton_channel_id
+```
+
+Lancer le serveur :
+
 ```bash
-$ python main.py
+python main.py
 ```
-Le site sera accessible sur [http://localhost:8080](http://localhost:8080)
 
-## 🧪 Lancer les tests unitaires
+Accessible sur [http://localhost:8080](http://localhost:8080).
+
+## Lancer les tests
+
 ```bash
-PYTHONPATH=. pytest
+pytest
 ```
 
-## 🚀 Déploiement
-Le site est déployé sur **Scalingo**.
+## Déploiement
 
-- **URL du site** : [https://www.lamalicecode.fr](https://www.lamalicecode.fr)
-- **Méthode** : Déploiement automatique via le dépôt Git.
-- **Configuration** : Le fichier `Procfile` indique à Scalingo comment lancer l'application (`web: python main.py`).
-- **Variables d'environnement** : Les clés API et autres secrets sont configurés directement dans le dashboard Scalingo.
-
-## 💡 Conseils Clean Code
-- **SRP** : Une classe, une responsabilité.
-- **Pas de hardcode** : Tout est dans la config ou les variables d'env.
-- **Tests** : Un test = un comportement.
-- **Lisibilité** : Le code est fait pour être lu par des humains.
-
-## 🛑 Ce que tu ne dois JAMAIS committer
-- `.env`
-- `.venv/`, `__pycache__/`, `.pkl`, `.db`, etc.
-
-## 📺 À propos
-Ce projet est la preuve qu'on peut faire du Python web qui est à la fois propre (Clean Code) et beau (Design Minimaliste).
-
----
-
-**Auteur :** [LaMaliceCode](https://www.youtube.com/@LaMaliceCode)
-— Abonne-toi !
+Déployé sur **Scalingo** via `Procfile` (`web: python main.py`) sur [https://www.lamalicecode.fr](https://www.lamalicecode.fr).
