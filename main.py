@@ -6,6 +6,7 @@ import threading
 from nicegui import app, ui
 
 from bootstrap import ApplicationContainer, create_application
+from presentation.pages.clean_python import register_clean_python_pages
 from presentation.pages.home import render_home_page
 
 
@@ -24,6 +25,8 @@ def register_application(container: ApplicationContainer) -> None:
     def index_page() -> None:
         view = container.get_portfolio_view.execute()
         render_home_page(view, container.palette)
+
+    register_clean_python_pages(app)
 
     app.on_startup(container.scheduler.start)
     app.on_startup(lambda: _warm_cache_in_background(container))
